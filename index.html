@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 8 章｜UML 五模型互動實作</title>
+<style>
+:root{--ink:#153047;--sub:#65788a;--navy:#122b45;--accent:#146c9e;--blue:#dff0fb;--gold:#c78630;--bg:#f4f7fa;--line:#d8e3eb;--ok:#23754b;--error:#ad5c3a}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Microsoft JhengHei","Noto Sans TC",sans-serif;color:var(--ink);background:var(--bg)}button,input,select,textarea{font:inherit}button{cursor:pointer;border:1px solid #c5d4df;background:white;color:#163e5a;border-radius:9px;padding:9px 12px;font-weight:650}button:hover{background:#f0f6fa}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #7ac4ed;outline-offset:2px}.primary{background:#146c9e;color:#fff;border-color:#146c9e}.primary:hover{background:#0b557f}.ghost{background:transparent}.danger{color:#b44042;border-color:#efcecf}.small{font-size:12px;padding:6px 8px}.app{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100vh}.sidebar{background:var(--navy);color:#fff;padding:24px 16px 18px}.brand{font-size:22px;font-weight:800;line-height:1.5;letter-spacing:.3px}.brand small{display:block;font-size:12px;font-weight:500;color:#a7c8db}.menu{margin-top:30px;display:grid;gap:7px}.nav{display:flex;align-items:center;gap:10px;width:100%;border:1px solid transparent;text-align:left;padding:12px;color:#cae2ed;background:transparent;border-radius:10px;font-weight:550}.nav:hover,.nav.active{color:#fff;background:#244966;border-color:#42667c}.nav .n{display:inline-grid;place-items:center;border:1px solid #7394a7;border-radius:8px;width:26px;height:26px;font-size:12px}.sidebar-note{margin-top:28px;padding:15px;border:1px solid #42637b;background:#1b3b57;border-radius:12px;font-size:12px;line-height:1.85;color:#c4d9e8}.content{padding:22px 28px 55px;min-width:0;max-width:1660px;width:100%}.top{display:flex;gap:15px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:22px}.tagline{font-size:13px;color:#637d8f}.identity{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.identity input{border:1px solid #cad8e3;background:#fff;border-radius:8px;padding:9px;width:130px}.step{display:none}.step.active{display:block}h1{margin:0 0 8px;font-size:25px}h2{font-size:19px;margin:0 0 13px}h3{font-size:16px;margin:0 0 10px}.lead{color:#567084;line-height:1.75;margin:0 0 18px}.panel{background:#fff;border:1px solid #dce7ee;border-radius:14px;box-shadow:0 5px 26px rgba(13,41,59,.045);padding:19px;margin-bottom:17px}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.case{line-height:1.95;font-size:15px}.case strong{color:#104f76}.metric{border:1px solid #d8e7ef;background:#f8fbfd;border-radius:10px;padding:15px}.metric strong{display:block;font-size:22px;color:#145b82}.metric span{font-size:12px;color:#63788a}.notes{border-left:4px solid var(--gold);background:#fffaf1;padding:11px 13px;line-height:1.7;font-size:13px;border-radius:4px}.editor-layout{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:14px;align-items:start}.drawing{padding:0;overflow:hidden}.board-head{display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap;border-bottom:1px solid #e1e9ef;padding:12px 15px}.board-head span{color:#678093;font-size:12px}.canvas-wrap{width:100%;background:#fff;overflow:hidden;position:relative}.canvas-wrap:before{content:"";position:absolute;inset:0;background-image:radial-gradient(#aebecf 0.8px,transparent 0.8px);background-size:22px 22px;opacity:.23;pointer-events:none}.canvas-wrap svg{width:100%;height:auto;aspect-ratio:900/590;position:relative;touch-action:none;user-select:none;display:block}.toolbar{display:flex;gap:7px;flex-wrap:wrap;padding:12px 15px;border-top:1px solid #e1e9ef}.control label{display:block;font-size:12px;font-weight:700;color:#4a677b;margin:10px 0 5px}.control input,.control textarea,.control select{width:100%;padding:8px;border:1px solid #cbd9e4;border-radius:8px;background:#fff;color:#183c56}.control textarea{min-height:65px;resize:vertical}.control .rowbtn{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}.control .rowbtn button{flex:1}.control hr{border:0;border-top:1px solid #e7edf2;margin:16px 0}.control .help{font-size:12px;color:#5e788b;line-height:1.7}.minor{color:#718597;font-size:12px}.rubric{width:100%;border-collapse:collapse;font-size:14px}.rubric td,.rubric th{padding:11px;border-bottom:1px solid #e7eef3;text-align:left}.rubric th{color:#41617a;background:#f4f8fb}.tiprow{display:grid;grid-template-columns:80px 1fr;gap:12px;padding:9px 0;border-bottom:1px solid #ecf0f4;font-size:13px;line-height:1.65}.chip{border-radius:7px;background:#e7f1f6;color:#205b7a;padding:3px 7px;white-space:nowrap}.checklist{padding:12px 15px;border-radius:10px;background:#f4f9fc;border:1px solid #deebf3;display:grid;gap:9px;margin-top:10px}.check{font-size:13px;display:flex;gap:10px;line-height:1.55}.check.good{color:#23754b}.check.warn{color:#ab6132}.answerbox{width:100%;min-height:116px;border:1px solid #cbd9e4;border-radius:9px;padding:11px;line-height:1.75}.progress{height:8px;background:#dbe6ed;border-radius:8px;overflow:hidden;margin-top:10px}.progress div{height:100%;background:#2286b8;width:0;transition:width .2s}.footnav{display:flex;justify-content:space-between;gap:9px;margin:17px 0}.hide{display:none!important}.seq-list{max-height:185px;overflow:auto}.seq-item{font-size:12px;padding:8px;border:1px solid #d8e5ee;border-radius:8px;margin:4px 0;display:flex;justify-content:space-between;gap:4px}.seq-item.selected{border-color:#2f8fbb;background:#ecf7fb}.status{font-size:12px;color:#426b80;min-height:18px}.hint{padding:10px 12px;background:#ecf5fa;border-left:3px solid #2d82ac;border-radius:4px;font-size:13px;line-height:1.7;margin-top:8px}.guide-image{width:100%;height:100%}.subhead{font-size:12px;font-weight:750;color:#4a697e;margin:12px 0 8px}.end-actions{display:flex;gap:8px;flex-wrap:wrap}.source{color:#5b7587;font-size:12px}.seqhelp{font-size:12px;color:#5c7386}.hidden-input{display:none}@media(max-width:1050px){.app{grid-template-columns:1fr}.sidebar{padding:14px}.brand{font-size:18px}.menu{display:flex;gap:4px;overflow-x:auto;margin-top:10px}.nav{white-space:nowrap;padding:8px}.sidebar-note{display:none}.content{padding:17px}.editor-layout{grid-template-columns:1fr}.four{grid-template-columns:1fr 1fr}}@media(max-width:560px){.two,.four{grid-template-columns:1fr}.identity input{width:108px}.content{padding:12px}.panel{padding:14px}.canvas-wrap{overflow:auto}.canvas-wrap svg{min-width:680px}.canvas-wrap{touch-action:pan-x}.top{align-items:flex-start}}
+
+/* PDF 下載狀態與備用操作（供有下載限制的預覽環境使用） */
+.pdf-export-feedback{margin-top:12px;border:1px solid #b7d6e6;background:#f1f9fe;border-radius:11px;padding:12px 15px;line-height:1.75;color:#1c5675;font-size:14px}
+.pdf-export-feedback.fail{border-color:#edbdac;background:#fff6f2;color:#9f4b32}
+.pdf-export-feedback:empty{display:none}
+.pdf-manual-link{display:inline-flex;margin-top:9px;margin-right:8px;border-radius:9px;border:1px solid #1777a9;background:#146c9e;padding:10px 14px;color:white;text-decoration:none;font-size:14px;font-weight:700}
+.pdf-manual-link:hover{background:#0b557f}
+/* 各題的示範區：純靜態 SVG，不影響作業畫布或繳交資料。 */
+.example-panel{border:1px solid #b7d5e9;background:linear-gradient(180deg,#fbfdff,#fff)}
+.example-kicker{display:inline-flex;align-items:center;gap:6px;font-size:12px;letter-spacing:.02em;color:#245e84;font-weight:750;margin-bottom:8px}
+.example-panel h3{font-size:18px;margin:0 0 7px}
+.example-intro{margin:0 0 12px;font-size:13px;color:#526c7e;line-height:1.8}
+.example-art{width:100%;max-width:990px;margin:0 auto;border:1px solid #d2e4f0;background:#fcfeff;border-radius:11px;padding:8px 10px;overflow:auto}
+.example-art svg{display:block;width:100%;height:auto;min-width:620px}
+.example-points{margin:12px 0 3px;padding-left:23px;font-size:13px;line-height:1.9;color:#35556a}
+.example-points li{margin:2px 0}
+.example-contrast{background:#f1f7fb;border-left:3px solid #4188b3;border-radius:5px;padding:10px 12px;font-size:13px;line-height:1.85}
+.example-mini{border-left:3px solid #7a9eb4;padding:8px 13px;background:#f6f9fc;margin-top:11px;color:#35536b;font-size:13px;line-height:1.85}
+@media(max-width:560px){.example-art svg{min-width:620px}.example-art{overflow-x:auto}}
+
+@media print{.sidebar,.top,.toolbar,.control,.footnav,.end-actions{display:none!important}.app{display:block}.step{display:block!important;break-before:page}.content{padding:0}.panel{break-inside:avoid}.canvas-wrap svg{min-width:0}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+ <div class="brand">UML Lab <small>第 8 章｜物件導向軟體工程</small></div>
+ <nav class="menu" aria-label="作業章節">
+  <button class="nav active" data-step="intro"><span class="n">00</span>案例與任務</button>
+  <button class="nav" data-step="usecase"><span class="n">01</span>Use Case Diagram</button>
+  <button class="nav" data-step="domain"><span class="n">02</span>Domain Model</button>
+  <button class="nav" data-step="robust"><span class="n">03</span>Robustness</button>
+  <button class="nav" data-step="class"><span class="n">04</span>Class Diagram</button>
+  <button class="nav" data-step="sequence"><span class="n">05</span>Sequence Diagram</button>
+  <button class="nav" data-step="finish"><span class="n">06</span>自我檢查與繳交</button>
+ </nav>
+ <div class="sidebar-note">📌 學習順序<br>使用者／功能 → 領域概念 → 健全性分析 → 類別設計 → 互動時序。<br><br>離線可使用；進度儲存於本機瀏覽器，但**請務必匯出 JSON 備份**。</div>
+</aside>
+<main class="content">
+ <header class="top">
+  <div><div class="tagline">SOFTWARE ENGINEERING · CHAPTER 08</div><b>物件導向 × UML 五模型互動作業</b></div>
+  <div class="identity"><label for="studentName">姓名</label><input id="studentName" placeholder="請填姓名" autocomplete="off"><label for="studentId">學號</label><input id="studentId" placeholder="請填學號" autocomplete="off"></div>
+ </header>
+ <section class="step active" id="step-intro">
+  <h1>從真實需求，到五個分析與設計模型</h1>
+  <p class="lead">第 8 章完整銜接版 · 建議 90–110 分鐘 · 開書作業 · 共五個分析與設計模型；可分兩節課完成。</p>
+  <div class="panel case"><h2>案例｜海洋生態館導覽預約系統</h2>
+   一間海洋生態館提供不同日期的導覽場次。<strong>訪客</strong>可以查詢場次與剩餘名額，登入後預約導覽，也可以在截止時間前取消預約。每位訪客可以預約多個場次；每個場次也可以有多筆預約，但<strong>一筆預約只屬於一位訪客及一個場次</strong>。場次額滿時不得建立成功的預約。<strong>館方工作人員</strong>可以新增或調整導覽場次、查詢預約名單，並確認到場報到。系統應保存訪客、導覽場次與預約記錄。
+  </div>
+  <p class="minor"><b>建議時間分配（可以分兩次課完成）</b></p>
+  <div class="four">
+   <div class="metric"><strong>15 分鐘</strong><span>需求閱讀與 Use Case</span></div>
+   <div class="metric"><strong>15 分鐘</strong><span>Domain Model（概念）</span></div>
+   <div class="metric"><strong>20 分鐘</strong><span>Robustness（分工）</span></div>
+   <div class="metric"><strong>20 分鐘</strong><span>Class（細節設計）</span></div>
+   <div class="metric"><strong>20 分鐘</strong><span>Sequence（訊息順序）</span></div>
+   <div class="metric"><strong>10 分鐘</strong><span>檢查、反思、匯出</span></div>
+  </div>
+  <div class="panel" style="margin-top:17px">
+    <h2>學習地圖與講義對照</h2>
+    <div class="tiprow"><span class="chip">Use Case</span><div><b>誰要做什麼</b>；投影片第 76–77 頁。</div></div>
+    <div class="tiprow"><span class="chip">Domain</span><div><b>領域中有哪些概念和關係</b>；投影片第 42、45、48 頁。概念式類別圖以理解業務為主，不必列方法。</div></div>
+    <div class="tiprow"><span class="chip">Robustness</span><div><b>介面、控制、資料實體如何分工</b>；投影片第 41、54–56 頁。確認 Use Case 能轉成合理設計。</div></div>
+    <div class="tiprow"><span class="chip">Class</span><div><b>類別、屬性、方法與關係</b>；投影片第 45、78 頁。</div></div>
+    <div class="tiprow"><span class="chip">Sequence</span><div><b>物件如何依時間傳訊息</b>；投影片第 79–80 頁。</div></div>
+    <div class="notes" style="margin-top:12px">這是依照第 43 頁「物件導向開發的歷程」改編的教學順序。<b>動態面：</b>Use Case → Robustness → Sequence；<b>靜態面：</b>Domain → Class。實務上模型可能反覆修正，而非絕對單向。</div>
+    <div class="notes" style="margin-top:13px">本作業是<strong>引導式繪圖工具</strong>：會檢查基本數量與標示是否完整，但不會自動判斷所有 UML 語意是否正確。分數由教師依正確性與解釋評定。</div>
+  </div>
+  <div class="footnav"><span></span><button class="primary" data-next="usecase">開始第 1 張圖 →</button></div>
+ </section>
+ <section class="step" id="step-usecase">
+  <h1>① Use Case Diagram — 誰使用系統？做什麼？</h1>
+  <p class="lead">依案例找出至少兩種 Actor、四項 Use Case，並以關聯線連接。按「連線」後依序點選兩個圖形；拖曳圖形可調整位置。</p>
+  <div class="editor-layout">
+   <div class="panel drawing"><div class="board-head"><b>使用案例編輯區</b><span>系統邊界內是功能；Actor 通常在邊界外</span></div><div class="canvas-wrap"><svg id="svg-usecase" viewBox="0 0 900 590" role="img" aria-label="使用案例圖可編輯畫布"></svg></div>
+    <div class="toolbar"><input id="uc-new" aria-label="新圖形名稱" placeholder="輸入角色或功能名稱" style="flex:1;min-width:160px;padding:8px;border:1px solid #cbd9e4;border-radius:8px"><button id="uc-actor">＋ Actor</button><button id="uc-case">＋ Use Case</button><button id="uc-link">連線：關閉</button><button id="uc-reset" class="small">清空這張圖</button></div>
+   </div>
+   <div class="panel control"><h3>圖形屬性與關係</h3><div id="uc-props" class="help">點選圖中的角色、功能或連線即可編輯。</div><hr><label>連線類型</label><select id="uc-relation"><option value="association">Association（關聯）</option><option value="include">«include»</option><option value="extend">«extend»</option><option value="generalization">Generalization（泛化）</option></select><p class="help">基本練習主要使用 Association。«include»、«extend» 屬延伸探索，不必硬套在本案例。</p><div class="rowbtn"><button id="uc-starter" class="small">載入入門底稿</button><button id="uc-hint" class="small">觀念提示</button></div><div id="uc-hintbox" class="hint hide">訪客不是系統功能，而是 Actor。可以從「查詢場次」、「預約導覽」、「取消預約」、「管理場次」、「確認報到」思考 Use Case。</div><hr><button class="primary" id="uc-check" style="width:100%">自我檢查</button><div id="uc-results" class="checklist hide"></div></div>
+  </div>
+  <div class="panel"><h3>課後思考</h3><p class="minor">Use Case 圖與上一章的 DFD 最大不同是什麼？（可在最後的反思欄回答）</p><div class="source">講義：8.7.5.1「使用案例的表示法」，第 76–77 頁。</div></div>
+
+  <div class="panel example-panel" aria-label="Use Case Diagram 範例">
+   <div class="example-kicker">📘 每題範例 · 僅供學習，不是本題答案</div>
+   <h3>使用案例圖範例：公共自行車租借系統</h3>
+   <p class="example-intro">先看<strong>誰</strong>需要使用系統，再看他們要完成<strong>什麼功能</strong>。下圖和你的正式作業使用不同案例。</p>
+   <div class="example-art">
+    <svg viewBox="0 0 900 355" role="img" aria-label="公共自行車使用案例圖範例：租借者可查詢空車、租借及歸還單車，維護員可更新車輛狀態。" xmlns="http://www.w3.org/2000/svg">
+     <rect x="246" y="17" width="486" height="323" rx="11" fill="#f2f8fd" stroke="#6297b6" stroke-width="2" stroke-dasharray="8 5"/>
+     <text x="490" y="45" text-anchor="middle" font-size="18" font-weight="700" fill="#24516e">公共自行車租借系統</text>
+     <g stroke="#547c95" stroke-width="2.1" fill="none"><path d="M132 139 L350 82"/><path d="M132 154 L350 155"/><path d="M132 166 L350 228"/><path d="M799 276 L603 301"/></g>
+     <g stroke="#23638b" stroke-width="2.5" fill="none" stroke-linecap="round">
+      <circle cx="104" cy="113" r="12" fill="#fff"/><path d="M104 126 v33 m-24,-20 h48 m-24,20 l-18,27 m18,-27 l18,27"/>
+      <circle cx="826" cy="245" r="12" fill="#fff"/><path d="M826 258 v30 m-24,-19 h48 m-24,19 l-18,28 m18,-28 l18,28"/>
+     </g>
+     <text x="104" y="209" text-anchor="middle" font-size="16" fill="#183c53" font-weight="700">租借者</text>
+     <text x="826" y="340" text-anchor="middle" font-size="16" fill="#183c53" font-weight="700">維護員</text>
+     <g fill="#fff" stroke="#23638b" stroke-width="2"><ellipse cx="478" cy="82" rx="128" ry="28"/><ellipse cx="478" cy="155" rx="128" ry="28"/><ellipse cx="478" cy="228" rx="128" ry="28"/><ellipse cx="478" cy="301" rx="128" ry="28"/></g>
+     <g text-anchor="middle" font-size="16" fill="#153e59" font-weight="600"><text x="478" y="88">查詢站點空車</text><text x="478" y="161">租借單車</text><text x="478" y="234">歸還單車</text><text x="478" y="307">更新車輛狀態</text></g>
+    </svg>
+   </div>
+   <ul class="example-points"><li><strong>小人是 Actor：</strong>租借者、維護員在系統邊界之外。</li><li><strong>橢圓是 Use Case：</strong>查詢、租借、歸還等功能在系統邊界之內。</li><li><strong>實線是關聯：</strong>表示哪一種角色使用哪一項功能，不是操作的時間順序。</li></ul>
+   <div class="example-contrast">✍️ <strong>換你畫：</strong>回到上方編輯區，把「租借者／維護員」換成海洋生態館的角色，重新思考對應功能；不要直接複製本範例。</div>
+  </div>
+  <div class="footnav"><button data-next="intro">← 案例</button><button class="primary" data-next="domain">下一站：Domain Model →</button></div>
+ </section>
+ <section class="step" id="step-domain">
+  <h1>② Domain Model — 領域中有哪些概念？</h1>
+  <p class="lead">投影片第 42、45、48 頁：先由需求中的名詞找出領域概念、屬性和關係。<b>Domain Model 是概念層，暫不需要方法與程式型別。</b></p>
+  <div class="editor-layout">
+   <div class="panel drawing"><div class="board-head"><b>領域模型編輯區（可拖曳概念）</b><span>概念框＋屬性＋關係／基數</span></div><div class="canvas-wrap"><svg id="svg-domain" viewBox="0 0 900 590" role="img" aria-label="領域模型編輯畫布"></svg></div>
+    <div class="toolbar"><input id="dm-new" placeholder="新概念名稱（例如：導覽場次）" style="flex:1;min-width:200px;padding:8px;border:1px solid #cbd9e4;border-radius:8px"><button id="dm-add">＋ 新增概念</button><button id="dm-starter" class="small">載入入門底稿</button><button id="dm-reset" class="small">清空</button></div>
+   </div>
+   <div class="panel control"><h3>概念與關係編輯</h3><div id="dm-props" class="help">選擇畫布中的概念，修改名稱與屬性。</div><hr><label>關係起點</label><select id="dm-from"></select><label>關係終點</label><select id="dm-to"></select><label>關係名稱（動詞）</label><input id="dm-label" placeholder="例如：建立、屬於"><label>起點基數</label><select id="dm-m1"><option>1</option><option>0..1</option><option>0..*</option><option>1..*</option></select><label>終點基數</label><select id="dm-m2"><option>0..*</option><option>1</option><option>0..1</option><option>1..*</option></select><div class="rowbtn"><button id="dm-link">＋ 建立關係</button><button id="dm-check">自我檢查</button></div><div id="dm-results" class="checklist hide"></div></div>
+  </div>
+  <div class="panel example-panel"><div class="example-kicker">📘 示範與正式作業不同</div><h3>公共自行車租借系統：Domain Model</h3>
+   <div class="example-art"><svg viewBox="0 0 840 290" aria-label="領域模型範例" xmlns="http://www.w3.org/2000/svg">
+    <g fill="#f2f9fc" stroke="#467c9e" stroke-width="2"><rect x="30" y="62" width="200" height="148" rx="6"/><rect x="320" y="62" width="200" height="148" rx="6"/><rect x="610" y="62" width="200" height="148" rx="6"/></g>
+    <g stroke="#86acbe"><path d="M30 105 H230 M320 105 H520 M610 105 H810"/></g>
+    <g text-anchor="middle" font-family="sans-serif" fill="#173f58"><text x="130" y="90" font-size="20" font-weight="bold">會員</text><text x="420" y="90" font-size="20" font-weight="bold">租借紀錄</text><text x="710" y="90" font-size="20" font-weight="bold">單車</text></g>
+    <g font-size="16" fill="#314e61"><text x="48" y="143">會員編號</text><text x="48" y="172">姓名</text><text x="338" y="143">開始時間</text><text x="338" y="172">結束時間</text><text x="628" y="143">車輛編號</text><text x="628" y="172">借用狀態</text></g>
+    <g stroke="#467c9e" stroke-width="2"><path d="M230 150 H320 M520 150 H610"/></g><g fill="#173f58" font-size="15"><text x="238" y="134">1</text><text x="278" y="134">0..*</text><text x="527" y="134">0..*</text><text x="586" y="134">1</text></g><text x="420" y="257" font-size="16" text-anchor="middle" fill="#567084">概念性關係：會員產生租借紀錄，紀錄對應單車。</text>
+   </svg></div>
+   <p class="example-intro">先畫出業務概念和關係，暫不放「新增租借()」等方法；方法應在後面的 Class Diagram 再決定。</p></div>
+  <div class="footnav"><button data-next="usecase">← Use Case</button><button class="primary" data-next="robust">下一站：Robustness →</button></div>
+ </section>
+ <section class="step" id="step-robust">
+  <h1>③ Robustness Diagram — 介面、控制、資料如何合作？</h1>
+  <p class="lead">投影片第 54–56 頁：運用邊界物件（Boundary）、控制物件（Control）、實體物件（Entity）把 Use Case 轉成初步設計。請以「訪客預約導覽」為情境。</p>
+  <div class="editor-layout">
+   <div class="panel drawing"><div class="board-head"><b>健全性分析圖編輯區（可拖曳）</b><span>Actor → Boundary ↔ Control ↔ Entity</span></div><div class="canvas-wrap"><svg id="svg-robust" viewBox="0 0 900 590" role="img" aria-label="健全性分析圖編輯畫布"></svg></div>
+    <div class="toolbar"><input id="rb-new" placeholder="新物件名稱" style="flex:1;min-width:180px;padding:8px;border:1px solid #cbd9e4;border-radius:8px"><select id="rb-type"><option value="boundary">Boundary（介面）</option><option value="control">Control（控制）</option><option value="entity">Entity（資料）</option><option value="actor">Actor（角色）</option></select><button id="rb-add">＋ 新增物件</button><button id="rb-starter" class="small">載入入門底稿</button><button id="rb-reset" class="small">清空</button></div>
+   </div>
+   <div class="panel control"><h3>連線與分工</h3><div id="rb-props" class="help">點選物件可修改名稱，拖曳可移動。</div><hr><label>從哪個物件</label><select id="rb-from"></select><label>連到哪個物件</label><select id="rb-to"></select><div class="rowbtn"><button id="rb-link">＋ 建立連線</button><button id="rb-check">自我檢查</button></div><p class="help">本練習採投影片第 56 頁的基本規則：Actor 不直接碰 Entity；通常是 Actor → Boundary → Control → Entity。Controller 可以再通知 Boundary 回傳結果。</p><div id="rb-results" class="checklist hide"></div></div>
+  </div>
+  <div class="panel example-panel"><div class="example-kicker">📘 示範與正式作業不同</div><h3>公共自行車租借系統：Robustness Diagram</h3><div class="example-art">
+    <svg viewBox="0 0 860 290" xmlns="http://www.w3.org/2000/svg" aria-label="健全性分析圖範例：租借者、租車介面、租借控制器與單車資料">
+      <g fill="none" stroke="#346c8d" stroke-width="2.4"><path d="M150 134 H260 M360 134 H479 M585 134 H690"/></g>
+      <g stroke="#2c6a91" stroke-width="3" fill="white"><circle cx="100" cy="100" r="13"/><path d="M100 113 V156 M76 128 H124 M100 156 L79 179 M100 156 L121 179"/><circle cx="310" cy="134" r="38"/><path d="M264 95 V173"/><circle cx="533" cy="134" r="38"/><path d="M540 95 L553 85"/><circle cx="742" cy="134" r="38"/><path d="M707 177 H777"/></g>
+      <g font-size="18" fill="#17415d" text-anchor="middle"><text x="100" y="220">租借者</text><text x="310" y="220">租借介面</text><text x="533" y="220">租借控制器</text><text x="742" y="220">單車資料</text></g>
+      <g font-size="14" fill="#6b8293" text-anchor="middle"><text x="310" y="270">Boundary</text><text x="533" y="270">Control</text><text x="742" y="270">Entity</text></g>
+    </svg></div>
+    <p class="example-intro">Boundary 接收使用者互動，Control 執行規則（是否可借），Entity 代表資料概念。<b>這張圖不是 Sequence：</b>連線描述責任協作，並不表示精確的時間先後。</p></div>
+  <div class="footnav"><button data-next="domain">← Domain Model</button><button class="primary" data-next="class">下一站：Class →</button></div>
+ </section>
+ <section class="step" id="step-class">
+  <h1>④ Class Diagram — 類別有哪些屬性與行為？</h1>
+  <p class="lead">至少畫三個類別（如訪客、導覽場次、預約紀錄），每個類別加入屬性與方法，並在關聯兩端標示基數（例如 1、0..*）。</p>
+  <div class="editor-layout">
+   <div class="panel drawing"><div class="board-head"><b>類別圖編輯區</b><span>方框由上到下：Class / Attributes / Methods</span></div><div class="canvas-wrap"><svg id="svg-class" viewBox="0 0 900 590" role="img" aria-label="類別圖可編輯畫布"></svg></div>
+    <div class="toolbar"><input id="cls-new" aria-label="新增類別名稱" placeholder="新類別名稱" style="flex:1;min-width:160px;padding:8px;border:1px solid #cbd9e4;border-radius:8px"><button id="cls-add">＋ Class</button><button id="cls-link">連線：關閉</button><button id="cls-reset" class="small">清空這張圖</button></div>
+   </div>
+   <div class="panel control"><h3>類別屬性、方法與關係</h3><div id="cls-props" class="help">點選一個類別方框可修改內容。屬性／方法每行一項。</div><hr><label>關聯類型</label><select id="cls-relation"><option value="association">Association（關聯）</option><option value="inheritance">Inheritance（繼承）</option><option value="aggregation">Aggregation（聚合）</option><option value="composition">Composition（組合）</option></select><label>第一端基數</label><select id="cls-mult1"><option>1</option><option>0..1</option><option>0..*</option><option>1..*</option><option>*</option></select><label>第二端基數</label><select id="cls-mult2"><option>0..*</option><option>1</option><option>0..1</option><option>1..*</option><option>*</option></select><p class="help">連線時，先點的類別使用「第一端基數」，後點的類別使用「第二端基數」。</p><div class="rowbtn"><button id="cls-starter" class="small">載入入門底稿</button><button id="cls-hint" class="small">觀念提示</button></div><div id="cls-hintbox" class="hint hide">分析需求時，名詞可能形成類別或屬性；動詞可能成為方法。參考投影片第 45 頁。不要把「預約」只當成一個按鈕，也要思考是否需要保存預約紀錄。</div><hr><button class="primary" id="cls-check" style="width:100%">自我檢查</button><div id="cls-results" class="checklist hide"></div></div>
+  </div>
+  <div class="panel"><p class="minor">本練習的簡化 Class Diagram 不要求完整 Java 型別或可執行程式碼；但必須清楚區分屬性（資料）與方法（行為）。</p><div class="source">講義：8.1.1、8.2.1、8.5「文法分析」、8.7.5.2；第 9、13、18、45、78 頁。</div></div>
+
+  <div class="panel example-panel" aria-label="Class Diagram 範例">
+   <div class="example-kicker">📘 每題範例 · 僅供學習，不是本題答案</div>
+   <h3>類別圖範例：公共自行車租借系統</h3>
+   <p class="example-intro">相同的公共自行車案例，這次不是看誰按哪個按鈕，而是看<strong>系統有哪些類別、保存哪些資料、提供哪些行為</strong>。</p>
+   <div class="example-art">
+    <svg viewBox="0 0 960 340" role="img" aria-label="公共自行車類別圖，包含會員、租借紀錄與單車三個類別，顯示屬性、方法與一對多基數。" xmlns="http://www.w3.org/2000/svg">
+     <defs><style>.ec-h{font:700 17px system-ui,sans-serif;fill:#164361}.ec-t{font:15px system-ui,sans-serif;fill:#28445b}.ec-m{font:700 15px system-ui,sans-serif;fill:#264b65}</style></defs>
+     <g stroke="#2c6487" stroke-width="2.1" fill="white"><rect x="18" y="43" width="254" height="227" rx="4"/><rect x="354" y="43" width="260" height="227" rx="4"/><rect x="702" y="43" width="241" height="227" rx="4"/></g>
+     <g fill="#e3f2fb"><rect x="19" y="44" width="252" height="47"/><rect x="355" y="44" width="258" height="47"/><rect x="703" y="44" width="239" height="47"/></g>
+     <g stroke="#83a8bc" stroke-width="1.6"><path d="M18 92 H272 M18 193 H272 M354 92 H614 M354 193 H614 M702 92 H943 M702 193 H943"/></g>
+     <g class="ec-h" text-anchor="middle"><text x="145" y="74">會員</text><text x="484" y="74">租借紀錄</text><text x="822" y="74">單車</text></g>
+     <g class="ec-t"><text x="33" y="121">- 會員ID: String</text><text x="33" y="153">- 姓名: String</text><text x="33" y="225">+ 查詢租借紀錄()</text><text x="370" y="121">- 租借ID: String</text><text x="370" y="153">- 租借時間: DateTime</text><text x="370" y="225">+ 結束租借()</text><text x="718" y="121">- 車輛ID: String</text><text x="718" y="153">- 狀態: String</text><text x="718" y="225">+ 標示可借()</text></g>
+     <g stroke="#466b85" stroke-width="2.2"><line x1="272" y1="156" x2="354" y2="156"/><line x1="614" y1="156" x2="702" y2="156"/></g>
+     <g class="ec-m" text-anchor="middle"><text x="291" y="141">1</text><text x="335" y="141">0..*</text><text x="638" y="141">0..*</text><text x="685" y="141">1</text></g>
+     <text x="480" y="312" text-anchor="middle" font-size="14" fill="#597487">一位會員可有多筆租借紀錄；一部單車也可對應多筆歷史租借紀錄。</text>
+    </svg>
+   </div>
+   <ul class="example-points"><li><strong>上格是類別名稱：</strong>例如會員、單車、租借紀錄。</li><li><strong>中格是屬性：</strong>例如會員ID、車輛狀態；<strong>下格是方法：</strong>例如結束租借()。</li><li><strong>關係基數：</strong>1 表示一個、0..* 表示零個到多個；歷史租借與單車是多對一。</li></ul>
+   <div class="example-contrast">✍️ <strong>換你畫：</strong>想想海洋生態館裡哪些是需要保存資料的類別，並為每個類別設計屬性與方法，再把它們連起來。</div>
+  </div>
+  <div class="footnav"><button data-next="robust">← Robustness</button><button class="primary" data-next="sequence">下一張：Sequence Diagram →</button></div>
+ </section>
+ <section class="step" id="step-sequence">
+  <h1>⑤ Sequence Diagram — 預約成功的訊息順序</h1>
+  <p class="lead">以「訪客預約一個有名額的導覽場次」為主線。加入參與者／系統物件及訊息，觀察由上往下的時間順序。可以用「回傳」表達結果。</p>
+  <div class="editor-layout">
+   <div class="panel drawing"><div class="board-head"><b>序列圖編輯區</b><span>時間由上往下；可拖曳上方生命線標籤</span></div><div class="canvas-wrap"><svg id="svg-sequence" viewBox="0 0 900 590" role="img" aria-label="序列圖可編輯畫布"></svg></div>
+    <div class="toolbar"><input id="seq-new" aria-label="新增參與者" placeholder="新增參與者或物件名稱" style="flex:1;min-width:150px;padding:8px;border:1px solid #cbd9e4;border-radius:8px"><button id="seq-add">＋ 參與者</button><button id="seq-reset" class="small">清空這張圖</button></div>
+   </div>
+   <div class="panel control"><h3>加入訊息（Message）</h3><label>From</label><select id="seq-from"></select><label>To</label><select id="seq-to"></select><label>訊息內容</label><input id="seq-msg" placeholder="例如：預約場次(場次ID)"><label>型態</label><select id="seq-type"><option value="call">呼叫（實線）</option><option value="return">回傳（虛線）</option></select><div class="rowbtn"><button id="seq-insert" class="primary">＋ 加入訊息</button></div><hr><h3>訊息順序（可上移下移）</h3><div id="seq-list" class="seq-list"></div><div class="rowbtn"><button id="seq-up" class="small">↑ 上移</button><button id="seq-down" class="small">↓ 下移</button><button id="seq-delete" class="small danger">刪除選取</button></div><div class="rowbtn"><button id="seq-starter" class="small">載入入門底稿</button><button id="seq-hint" class="small">觀念提示</button></div><div id="seq-hintbox" class="hint hide">合理流程可能是：訪客操作介面 → 預約服務查詢名額 → 場次／資料庫回報結果 → 建立預約 → 回傳確認。請思考名額已滿時，會在哪一個步驟停止。</div><hr><button class="primary" id="seq-check" style="width:100%">自我檢查</button><div id="seq-results" class="checklist hide"></div></div>
+  </div>
+  <div class="panel"><h3>別忘了「額滿」的例外情境</h3><p class="minor">基本圖以成功預約為主。請到最後的申論題說明：如果查詢後發現已額滿，哪些訊息或結果會不同？</p><div class="source">講義：8.7.5.3「工作序列的表示法」，第 79–80 頁。</div></div>
+
+  <div class="panel example-panel" aria-label="Sequence Diagram 範例">
+   <div class="example-kicker">📘 每題範例 · 僅供學習，不是本題答案</div>
+   <h3>序列圖範例：會員成功租借公共自行車</h3>
+   <p class="example-intro">仍是公共自行車案例，這張圖不再畫所有功能或類別，而是只呈現<strong>某一次成功租車時，各角色／物件交換訊息的先後順序</strong>。</p>
+   <div class="example-art">
+    <svg viewBox="0 0 950 475" role="img" aria-label="公共自行車租借序列圖示範：會員、租借介面、租借服務、車輛資料庫的八個互動訊息，由上往下排列。" xmlns="http://www.w3.org/2000/svg">
+     <defs><marker id="sampleSeqArrow" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8" fill="none" stroke="#476b87" stroke-width="1.6"/></marker><marker id="sampleSeqBack" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8" fill="none" stroke="#6b8697" stroke-width="1.5"/></marker></defs>
+     <g stroke="#4a80a3" stroke-width="2" fill="#e9f4fb"><rect x="25" y="18" width="137" height="42" rx="6"/><rect x="247" y="18" width="137" height="42" rx="6"/><rect x="467" y="18" width="137" height="42" rx="6"/><rect x="702" y="18" width="182" height="42" rx="6"/></g>
+     <g font-size="16" text-anchor="middle" fill="#214b69" font-weight="650"><text x="93" y="44">租借者</text><text x="316" y="44">租借介面</text><text x="536" y="44">租借服務</text><text x="793" y="44">車輛資料庫</text></g>
+     <g stroke="#879eae" stroke-width="1.6" stroke-dasharray="7 5"><path d="M93 60 V446 M316 60 V446 M536 60 V446 M793 60 V446"/></g>
+     <g stroke="#47718c" stroke-width="2.1" fill="none" marker-end="url(#sampleSeqArrow)"><path d="M93 100 H308 M316 143 H528 M536 187 H785 M536 276 H785"/></g>
+     <g stroke="#7795a7" stroke-width="2" stroke-dasharray="7 5" fill="none" marker-end="url(#sampleSeqBack)"><path d="M793 230 H544 M793 322 H544 M536 366 H324 M316 411 H101"/></g>
+     <g font-size="14" fill="#2c536a" text-anchor="middle"><text x="200" y="90">1. 選擇單車</text><text x="422" y="133">2. 送出租借請求</text><text x="664" y="177">3. 查詢車輛是否可借</text><text x="665" y="219">4. 回傳：可借</text><text x="666" y="266">5. 鎖定車輛／建立租借</text><text x="664" y="312">6. 回傳：建立成功</text><text x="427" y="355">7. 回傳：租借成功</text><text x="205" y="401">8. 顯示租借結果</text></g>
+     <text x="474" y="464" text-anchor="middle" fill="#607d90" font-size="13">實線：請求／呼叫　　虛線：回傳　　時間：由上往下</text>
+    </svg>
+   </div>
+   <ul class="example-points"><li><strong>上排：</strong>參與者與物件名稱；往下的虛線是生命線（Lifeline）。</li><li><strong>由上往下讀：</strong>查詢可借狀態 → 建立租借紀錄 → 回傳成功。</li><li><strong>實線／虛線：</strong>分別示範呼叫訊息與回傳訊息，箭頭方向要與 From、To 對應。</li></ul>
+   <div class="example-contrast">✍️ <strong>換你畫：</strong>請用海洋生態館的「訪客預約導覽」重新設計對應的訊息，不能直接使用本圖的租借流程。</div>
+  </div>
+  <div class="footnav"><button data-next="class">← Class</button><button class="primary" data-next="finish">完成與繳交 →</button></div>
+ </section>
+ <section class="step" id="step-finish">
+  <h1>⑥ 自我檢查、反思與繳交</h1>
+  <p class="lead">完成五個模型後，請用自己的話解釋五個模型各自回答什麼問題；最後下載作業報告與備份檔。</p>
+  <div class="panel"><h2>小申論（5 分）</h2><label class="subhead" for="reflection1">1. Use Case、Class、Sequence 五個模型各自解決什麼不同的問題？</label><textarea class="answerbox" id="reflection1" placeholder="用自己的話整理，不必背課本句子。"></textarea><label class="subhead" for="reflection2">2. 如果場次額滿，不應讓訪客成功預約。你會如何修改序列流程或回傳結果？</label><textarea class="answerbox" id="reflection2" placeholder="至少指出應檢查的地方，以及要回傳的結果。"></textarea></div>
+
+  <div class="panel example-panel" aria-label="兩題小申論範例">
+   <div class="example-kicker">📘 申論題示範 · 請用自己的話重新回答</div>
+   <h3>如何寫出有說明力的答案？</h3>
+   <div class="example-mini"><strong>第 1 題示範（以公共自行車為例）：</strong>Use Case 可以顯示租借者有哪些功能；Class 可以描述會員、單車、租借紀錄包含哪些資料和行為；Sequence 則呈現一次租車時系統互動的先後順序。五個模型描述的是同一系統的不同面向。</div>
+   <div class="example-mini"><strong>第 2 題類比示範（非導覽預約）：</strong>如果租借時發現指定單車已被別人借走，系統應停止建立租借紀錄，向畫面回傳「車輛不可借」，並建議選擇其他車輛。請依本作業的海洋生態館情境自行推論。</div>
+  </div>
+  <div class="panel"><h2>作業狀態</h2><div class="four" id="final-metrics"></div><div class="progress"><div id="progressbar"></div></div><p id="finish-status" class="status"></p><div class="end-actions"><button id="check-all" class="primary">檢查五個模型</button><button id="download-pdf" class="primary">⬇ 匯出 PDF 作業（含五個模型）</button><button id="download-report">下載繳交報告 HTML</button><button id="download-json">下載作業備份 JSON</button><button id="import-json">載入備份 JSON</button><input class="hidden-input" id="import-file" type="file" accept="application/json,.json"><button id="print-report">列印／另存 PDF</button></div><div id="pdf-feedback" class="pdf-export-feedback" role="status" aria-live="polite"></div><div id="pdf-link-area" class="hide"><a id="pdf-manual-save" class="pdf-manual-link" href="#" download>再次點擊下載 PDF（備用連結）</a><p class="minor">如果瀏覽器沒有自動下載，請按上方備用連結。若在 ChatGPT 預覽內仍無法下載，請先將本 HTML 檔另存到電腦，用 Chrome／Edge 開啟後再按下載；也可以使用「下載繳交報告 HTML」再列印成 PDF。</p></div><p class="minor">建議交付：<strong>一份 PDF 作業報告</strong>（含姓名學號、五個模型與申論答案）。請另外保留 JSON 備份供下次修改。PDF 可以離線產生；若在預覽視窗無法下載，請先將 HTML 儲存到電腦並以 Chrome／Edge 開啟。</p></div>
+  <div class="panel"><h3>教師評分建議（總分 100）</h3><table class="rubric"><thead><tr><th>項目</th><th>配分</th><th>重點</th></tr></thead><tbody><tr><td>Use Case Diagram</td><td>20</td><td>角色、功能、系統邊界、正確關聯</td></tr><tr><td>Class Diagram</td><td>20</td><td>類別、屬性、方法、關聯、基數</td></tr><tr><td>Sequence Diagram</td><td>20</td><td>參與者、訊息順序、呼叫／回傳、預約邏輯</td></tr><tr><td>Domain Model</td><td>15</td><td>領域概念、屬性、關係及基數</td></tr><tr><td>Robustness Diagram</td><td>20</td><td>邊界／控制／實體分工、合理連線</td></tr><tr><td>小申論</td><td>5</td><td>分辨五模型用途、額滿例外情境</td></tr></tbody></table><p class="minor">前頁「15／25／30／20」為學習時間分配，不是分數。</p></div>
+  <div class="footnav"><button data-next="sequence">← Sequence</button><button data-next="intro">回到首頁</button></div>
+ </section>
+</main>
+</div>
+<script>
+(() => {'use strict';
+const VERSION=2, STORAGE='uml_lab_ch8_v1';
+const S={name:'',studentId:'',active:'intro',usecase:{nodes:[],edges:[]},classDiagram:{nodes:[],edges:[]},sequence:{nodes:[],messages:[]},domain:{nodes:[],edges:[]},robust:{nodes:[],edges:[]},reflection1:'',reflection2:''};
+const ephemeral={usecase:{selected:null,link:false,source:null,drag:null},class:{selected:null,link:false,source:null,drag:null},sequence:{selected:null,drag:null}};
+const $=id=>document.getElementById(id), clean=v=>String(v??'').trim(), esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;'), uid=()=> 'n'+Math.random().toString(36).slice(2,9), clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function persist(){try{localStorage.setItem(STORAGE,JSON.stringify({...S,version:VERSION}));}catch(e){$('finish-status').textContent='本瀏覽器無法自動儲存。請使用「下載作業備份 JSON」。';}}
+function hydrate(x){if(!x||typeof x!=='object')return;S.name=clean(x.name).slice(0,80);S.studentId=clean(x.studentId).slice(0,40);for(const k of ['usecase','classDiagram']){if(x[k]&&Array.isArray(x[k].nodes)&&Array.isArray(x[k].edges)){S[k]={nodes:x[k].nodes.slice(0,30).filter(n=>typeof n==='object'),edges:x[k].edges.slice(0,70).filter(e=>typeof e==='object')}}}for(const k of ['domain','robust']){if(x[k]&&Array.isArray(x[k].nodes)&&Array.isArray(x[k].edges))S[k]={nodes:x[k].nodes.slice(0,30),edges:x[k].edges.slice(0,70)}}if(x.sequence&&Array.isArray(x.sequence.nodes)&&Array.isArray(x.sequence.messages))S.sequence={nodes:x.sequence.nodes.slice(0,12),messages:x.sequence.messages.slice(0,12)};S.reflection1=clean(x.reflection1).slice(0,10000);S.reflection2=clean(x.reflection2).slice(0,10000);$('studentName').value=S.name;$('studentId').value=S.studentId;$('reflection1').value=S.reflection1;$('reflection2').value=S.reflection2;}
+try{const old=localStorage.getItem(STORAGE);if(old)hydrate(JSON.parse(old));}catch(e){}
+function draw(){renderUC();renderDomain();renderRobust();renderClass();renderSeq();refreshSeqControls();updateFinal();}
+function openStep(k){S.active=k;document.querySelectorAll('.step').forEach(el=>el.classList.toggle('active',el.id==='step-'+k));document.querySelectorAll('.nav').forEach(el=>el.classList.toggle('active',el.dataset.step===k));if(k==='finish')updateFinal();window.scrollTo(0,0);}
+document.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click',()=>openStep(b.dataset.step)));
+document.querySelectorAll('[data-next]').forEach(b=>b.addEventListener('click',()=>openStep(b.dataset.next)));
+$('studentName').addEventListener('input',e=>{S.name=e.target.value;persist()});$('studentId').addEventListener('input',e=>{S.studentId=e.target.value;persist()});['reflection1','reflection2'].forEach(k=>$(k).addEventListener('input',e=>{S[k]=e.target.value;persist();updateFinal()}));
+function nodeBy(arr,id){return arr.find(x=>x.id===id)}
+function guide(s){return `<text x="450" y="306" fill="#93a4b3" font-size="16" text-anchor="middle">${esc(s)}</text>`;}
+function lineXY(a,b,w1=0,h1=0,w2=0,h2=0){const dx=b.x-a.x,dy=b.y-a.y,ang=Math.atan2(dy,dx),off1=Math.max(w1/2*Math.abs(Math.cos(ang)),h1/2*Math.abs(Math.sin(ang))),off2=Math.max(w2/2*Math.abs(Math.cos(ang)),h2/2*Math.abs(Math.sin(ang)));return [a.x+Math.cos(ang)*off1,a.y+Math.sin(ang)*off1,b.x-Math.cos(ang)*off2,b.y-Math.sin(ang)*off2];}
+function point(e,svg){let pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;let m=svg.getScreenCTM();if(!m)return {x:0,y:0};return pt.matrixTransform(m.inverse());}
+function svgMarker(){return `<defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8" fill="none" stroke="#40617a" stroke-width="1.4"/></marker><marker id="hollow" markerWidth="13" markerHeight="13" refX="12" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 Z" fill="#fff" stroke="#476b86" stroke-width="1.3"/></marker><marker id="diamond" markerWidth="14" markerHeight="14" refX="1" refY="7" orient="auto"><path d="M1,7 L7,1 L13,7 L7,13 Z" fill="#fff" stroke="#476b86" stroke-width="1.3"/></marker><marker id="solid-diamond" markerWidth="14" markerHeight="14" refX="1" refY="7" orient="auto"><path d="M1,7 L7,1 L13,7 L7,13 Z" fill="#476b86" stroke="#476b86" stroke-width="1.3"/></marker></defs>`;}
+function addUC(type,label){if(!clean(label))return alert('請先填寫名稱');const same=S.usecase.nodes.filter(n=>n.type===type).length;const n={id:uid(),type,label:clean(label).slice(0,45),x:type==='actor'?82:390+(same%2)*205,y:type==='actor'?145+same*165:120+Math.floor(same/2)*110};n.y=clamp(n.y,72,525);S.usecase.nodes.push(n);draw();persist();}
+function ucNode(n,selected){const sel=selected===n.id,stroke=sel?'#e5a044':'#1b608b';if(n.type==='actor'){return `<g data-node="${esc(n.id)}" style="cursor:grab"><circle cx="${n.x}" cy="${n.y-27}" r="10" fill="white" stroke="${stroke}" stroke-width="2.2"/><path d="M${n.x},${n.y-17} v29 m-22,-19 h44 m-22,19 l-18,25 m18,-25 l18,25" fill="none" stroke="${stroke}" stroke-width="2.5" stroke-linecap="round"/><text x="${n.x}" y="${n.y+52}" fill="#243f53" text-anchor="middle" font-size="15" font-weight="600">${esc(n.label)}</text></g>`;}return `<g data-node="${esc(n.id)}" style="cursor:grab"><ellipse cx="${n.x}" cy="${n.y}" rx="85" ry="31" fill="${sel?'#fff4dd':'#eff8fe'}" stroke="${stroke}" stroke-width="2"/><text x="${n.x}" y="${n.y+5}" fill="#25445b" font-size="14" text-anchor="middle" font-weight="650">${esc(n.label.length>13?n.label.slice(0,12)+'…':n.label)}</text></g>`;}
+function ucEdge(e){const a=nodeBy(S.usecase.nodes,e.a),b=nodeBy(S.usecase.nodes,e.b);if(!a||!b)return '';const [x1,y1,x2,y2]=lineXY(a,b,a.type==='actor'?25:170,a.type==='actor'?63:62,b.type==='actor'?25:170,b.type==='actor'?63:62),sx=(x1+x2)/2,sy=(y1+y2)/2;let dash=(e.type==='include'||e.type==='extend')?'stroke-dasharray="8 5"':'',end=e.type==='generalization'?'marker-end="url(#hollow)"':(e.type==='include'||e.type==='extend')?'marker-end="url(#arrow)"':'';return `<g data-edge-id="${esc(e.id)}" style="cursor:pointer"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#456d8b" stroke-width="2" ${dash} ${end}/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="transparent" stroke-width="16"/>${e.type==='association'?'':`<rect x="${sx-39}" y="${sy-17}" width="78" height="20" rx="5" fill="white" opacity=".94"/><text x="${sx}" y="${sy-3}" text-anchor="middle" fill="#345b75" font-size="12">${esc(e.type)}</text>`}</g>`;}
+function renderUC(){const c=S.usecase,sel=ephemeral.usecase.selected;$('svg-usecase').innerHTML=svgMarker()+`<rect x="215" y="26" width="662" height="530" rx="14" fill="#f3faff" fill-opacity=".63" stroke="#719bb4" stroke-width="2" stroke-dasharray="8 5"/><text x="546" y="52" text-anchor="middle" fill="#406985" font-size="17" font-weight="650">海洋生態館導覽預約系統</text>`+c.edges.map(ucEdge).join('')+c.nodes.map(n=>ucNode(n,sel)).join('')+(c.nodes.length===0?guide('請輸入名稱，再新增 Actor 或 Use Case。'):'');renderUCProps();}
+function renderUCProps(){const sel=ephemeral.usecase.selected,el=$('uc-props'),n=nodeBy(S.usecase.nodes,sel),edge=S.usecase.edges.find(e=>e.id===sel);if(n){el.innerHTML=`<label>選取的 ${n.type==='actor'?'Actor':'Use Case'}</label><input id="uc-edit" value="${esc(n.label)}" maxlength="45"><div class="rowbtn"><button id="uc-del" class="danger small">刪除圖形</button></div>`;$('uc-edit').addEventListener('change',e=>{n.label=e.target.value;persist();renderUC()});$('uc-del').onclick=()=>{S.usecase.nodes=S.usecase.nodes.filter(a=>a.id!==sel);S.usecase.edges=S.usecase.edges.filter(e=>e.a!==sel&&e.b!==sel);ephemeral.usecase.selected=null;draw();persist()};}else if(edge){el.innerHTML=`<p>連線：${esc(nodeBy(S.usecase.nodes,edge.a)?.label)} → ${esc(nodeBy(S.usecase.nodes,edge.b)?.label)}</p><button class="danger small" id="uc-del-edge">刪除這條連線</button>`;$('uc-del-edge').onclick=()=>{S.usecase.edges=S.usecase.edges.filter(e=>e.id!==sel);ephemeral.usecase.selected=null;draw();persist()};}else el.innerHTML='點選圖中的角色、功能或連線即可編輯。';}
+function addCls(label){if(!clean(label))return alert('請填寫類別名稱');let i=S.classDiagram.nodes.length;S.classDiagram.nodes.push({id:uid(),label:clean(label).slice(0,32),attributes:[],methods:[],x:[160,445,745][i%3],y:165+Math.floor(i/3)*230});draw();persist()}
+function clsHeight(n){return Math.max(142,68+Math.max(1,(n.attributes||[]).length)*20+Math.max(1,(n.methods||[]).length)*20)}
+function clsNode(n,sel){const h=clsHeight(n),x=n.x-95,y=n.y-h/2,ss=n.id===sel;const at=(n.attributes||[]).slice(0,5),mt=(n.methods||[]).slice(0,5);return `<g data-node="${esc(n.id)}" style="cursor:grab"><rect x="${x}" y="${y}" rx="4" width="190" height="${h}" fill="#fff" stroke="${ss?'#d99b3a':'#286588'}" stroke-width="2"/><rect x="${x+1}" y="${y+1}" width="188" height="35" fill="${ss?'#fff2d9':'#e5f3fc'}"/><path d="M${x},${y+37} h190 M${x},${y+38+Math.max(1,at.length)*20} h190" stroke="#60849e" stroke-width="1" fill="none"/><text x="${n.x}" y="${y+24}" text-anchor="middle" font-size="15" font-weight="750" fill="#194766">${esc(n.label)}</text>${at.map((a,i)=>`<text x="${x+9}" y="${y+57+i*20}" fill="#344e62" font-size="12.5">${esc(a.slice(0,29))}</text>`).join('')}${mt.map((a,i)=>`<text x="${x+9}" y="${y+57+Math.max(1,at.length)*20+i*20}" fill="#344e62" font-size="12.5">${esc(a.slice(0,29))}</text>`).join('')}</g>`;}
+function clsEdge(e){const a=nodeBy(S.classDiagram.nodes,e.a),b=nodeBy(S.classDiagram.nodes,e.b);if(!a||!b)return '';const [x1,y1,x2,y2]=lineXY(a,b,190,clsHeight(a),190,clsHeight(b));const mult1=esc(e.mult1||'1'),mult2=esc(e.mult2||'*'),mid=e.type==='inheritance'?'marker-end="url(#hollow)"':e.type==='aggregation'?'marker-start="url(#diamond)"':e.type==='composition'?'marker-start="url(#solid-diamond)"':'';return `<g data-edge-id="${esc(e.id)}" style="cursor:pointer"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#476a87" stroke-width="2" ${mid}/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="transparent" stroke-width="14"/><rect x="${x1-24}" y="${y1-20}" width="50" height="20" fill="white" opacity=".95"/><text x="${x1}" y="${y1-6}" fill="#2e5976" font-size="13" text-anchor="middle">${mult1}</text><rect x="${x2-24}" y="${y2-20}" width="50" height="20" fill="white" opacity=".95"/><text x="${x2}" y="${y2-6}" fill="#2e5976" font-size="13" text-anchor="middle">${mult2}</text></g>`;}
+function renderClass(){let c=S.classDiagram;$('svg-class').innerHTML=svgMarker()+c.edges.map(clsEdge).join('')+c.nodes.map(n=>clsNode(n,ephemeral.class.selected)).join('')+(c.nodes.length? '':guide('從「訪客、場次、預約紀錄」找出可能的類別。'));renderClsProps();}
+function renderClsProps(){let sel=ephemeral.class.selected,n=nodeBy(S.classDiagram.nodes,sel),edge=S.classDiagram.edges.find(e=>e.id===sel),el=$('cls-props');if(n){el.innerHTML=`<label>類別名稱</label><input id="cls-edit" maxlength="32" value="${esc(n.label)}"><label>Attributes（每行一項）</label><textarea id="cls-attrs" rows="4" placeholder="- id: int">${esc((n.attributes||[]).join('\n'))}</textarea><label>Methods（每行一項）</label><textarea id="cls-methods" rows="4" placeholder="+ reserve()">${esc((n.methods||[]).join('\n'))}</textarea><div class="rowbtn"><button class="danger small" id="cls-delete">刪除類別</button></div>`;let update=()=>{n.label=clean($('cls-edit').value);n.attributes=$('cls-attrs').value.split('\n').map(clean).filter(Boolean).slice(0,10);n.methods=$('cls-methods').value.split('\n').map(clean).filter(Boolean).slice(0,10);persist();renderClassKeepFocus()};['cls-edit','cls-attrs','cls-methods'].forEach(id=>$(id).addEventListener('change',update));$('cls-delete').onclick=()=>{S.classDiagram.nodes=S.classDiagram.nodes.filter(a=>a.id!==sel);S.classDiagram.edges=S.classDiagram.edges.filter(e=>e.a!==sel&&e.b!==sel);ephemeral.class.selected=null;draw();persist()}}else if(edge){el.innerHTML=`<p>${esc(nodeBy(S.classDiagram.nodes,edge.a)?.label)} — ${esc(nodeBy(S.classDiagram.nodes,edge.b)?.label)}</p><label>第一端基數</label><select id="edge-m1">${['1','0..1','0..*','1..*','*'].map(v=>`<option ${edge.mult1===v?'selected':''}>${v}</option>`).join('')}</select><label>第二端基數</label><select id="edge-m2">${['1','0..1','0..*','1..*','*'].map(v=>`<option ${edge.mult2===v?'selected':''}>${v}</option>`).join('')}</select><div class="rowbtn"><button id="edge-del" class="danger small">刪除關聯</button></div>`;['edge-m1','edge-m2'].forEach(id=>$(id).addEventListener('change',()=>{edge.mult1=$('edge-m1').value;edge.mult2=$('edge-m2').value;persist();renderClass()}));$('edge-del').onclick=()=>{S.classDiagram.edges=S.classDiagram.edges.filter(e=>e.id!==sel);ephemeral.class.selected=null;draw();persist()}}else el.textContent='點選一個類別方框可修改內容。屬性／方法每行一項。'}
+function renderClassKeepFocus(){const active=document.activeElement?.id;renderClass();if(active&&$(active))$(active).focus()}
+function addSeq(label){if(!clean(label))return alert('請輸入參與者名稱');const i=S.sequence.nodes.length;if(i>=7)return alert('最多 7 個參與者；建議以 4～5 個為主。');S.sequence.nodes.push({id:uid(),label:clean(label).slice(0,35),x:105+i*120,y:74});draw();persist()}
+function renderSeq(){let c=S.sequence,svg=$('svg-sequence');svg.innerHTML=svgMarker()+`<text x="20" y="26" fill="#5e819b" font-size="13">時間由上往下 ↓</text>`+c.nodes.map(n=>`<g data-node="${esc(n.id)}" style="cursor:grab"><rect x="${n.x-64}" y="44" width="128" height="43" rx="7" fill="${ephemeral.sequence.selected===n.id?'#fff0d9':'#e9f5fb'}" stroke="#24698d" stroke-width="1.8"/><text x="${n.x}" y="70" text-anchor="middle" font-size="13" font-weight="700" fill="#21475f">${esc(n.label.length>14?n.label.slice(0,13)+'…':n.label)}</text><line x1="${n.x}" y1="87" x2="${n.x}" y2="563" stroke="#8caac0" stroke-dasharray="7 5" stroke-width="1.6"/></g>`).join('')+c.messages.slice(0,9).map((m,i)=>{const a=nodeBy(c.nodes,m.from),b=nodeBy(c.nodes,m.to);if(!a||!b)return '';const y=144+i*48,ret=m.type==='return',text=m.label.slice(0,28);if(a.id===b.id){return `<g data-msg-id="${esc(m.id)}" style="cursor:pointer"><path d="M${a.x},${y} h29 v22 h-29" stroke="#356f91" fill="none" stroke-width="2" ${ret?'stroke-dasharray="7 5"':''} marker-end="url(#arrow)"/><text x="${a.x+30}" y="${y-8}" fill="#274b64" font-size="12">${i+1}. ${esc(text)}</text></g>`;}return `<g data-msg-id="${esc(m.id)}" style="cursor:pointer"><line x1="${a.x}" y1="${y}" x2="${b.x}" y2="${y}" stroke="${ephemeral.sequence.selected===m.id?'#cb8138':'#356f91'}" stroke-width="2.2" ${ret?'stroke-dasharray="7 5"':''} marker-end="url(#arrow)"/><line x1="${a.x}" y1="${y}" x2="${b.x}" y2="${y}" stroke="transparent" stroke-width="15"/><rect x="${(a.x+b.x)/2-97}" y="${y-26}" width="194" height="21" rx="3" fill="white" opacity=".96"/><text x="${(a.x+b.x)/2}" y="${y-10}" fill="#1e4d6d" text-anchor="middle" font-size="12">${i+1}. ${esc(text)}</text></g>`}).join('')+(c.nodes.length? '':guide('請新增參與者，例如：訪客、預約介面、預約服務。'));renderSeqList();}
+function refreshSeqControls(){['seq-from','seq-to'].forEach(id=>{const current=$(id).value;$(id).innerHTML=S.sequence.nodes.map(n=>`<option value="${esc(n.id)}">${esc(n.label)}</option>`).join('');if(S.sequence.nodes.some(n=>n.id===current))$(id).value=current;else if(id==='seq-to'&&S.sequence.nodes.length>1)$(id).value=S.sequence.nodes[1].id});}
+function renderSeqList(){const el=$('seq-list');el.innerHTML=S.sequence.messages.map((m,i)=>`<div data-list-id="${esc(m.id)}" class="seq-item ${ephemeral.sequence.selected===m.id?'selected':''}"><span>${i+1}. ${esc(m.label||'(無內容)')} <span class="minor">${m.type==='return'?'↩':'→'}</span></span><button class="small" data-choose="${esc(m.id)}">選取</button></div>`).join('')||'<p class="minor">請從上方建立訊息。</p>';el.querySelectorAll('[data-choose]').forEach(b=>b.onclick=()=>{ephemeral.sequence.selected=b.dataset.choose;renderSeq()});}
+function editSeqSelected(){let sel=ephemeral.sequence.selected,n=nodeBy(S.sequence.nodes,sel);if(n){const newName=prompt('修改參與者名稱',n.label);if(newName!==null&&clean(newName)){n.label=clean(newName).slice(0,35);draw();persist()}}else{const m=S.sequence.messages.find(m=>m.id===sel);if(m){const label=prompt('修改訊息內容',m.label);if(label!==null&&clean(label)){m.label=clean(label);draw();persist()}}}}
+function wireSVG(id,kind){const svg=$(id);svg.addEventListener('pointerdown',e=>{const nodeEl=e.target.closest('[data-node]');const edgeEl=e.target.closest('[data-edge-id],[data-msg-id]');const state=ephemeral[kind];if(edgeEl&&!nodeEl){state.selected=edgeEl.getAttribute('data-edge-id')||edgeEl.getAttribute('data-msg-id');draw();return;}if(!nodeEl)return;const nid=nodeEl.dataset.node;const dat=kind==='class'?S.classDiagram:kind==='usecase'?S.usecase:S.sequence;const n=nodeBy(dat.nodes,nid);if(!n)return;
+ if(state.link&&kind!=='sequence'){if(!state.source){state.source=nid;state.selected=nid;draw();return;}if(state.source===nid){state.source=null;return;}if(!dat.edges.some(ex=>(ex.a===state.source&&ex.b===nid)||(ex.a===nid&&ex.b===state.source&&ex.type==='association'))){dat.edges.push(kind==='usecase'?{id:uid(),a:state.source,b:nid,type:$('uc-relation').value}:{id:uid(),a:state.source,b:nid,type:$('cls-relation').value,mult1:$('cls-mult1').value,mult2:$('cls-mult2').value})}state.source=null;state.selected=null;draw();persist();return;}
+ state.selected=nid;const p=point(e,svg);state.drag={id:nid,dx:n.x-p.x,dy:n.y-p.y,start:p};svg.setPointerCapture(e.pointerId);if(kind==='sequence'&&e.detail===2){editSeqSelected();return;}draw();});
+ svg.addEventListener('pointermove',e=>{const state=ephemeral[kind];if(!state.drag)return;const dat=kind==='class'?S.classDiagram:kind==='usecase'?S.usecase:S.sequence,n=nodeBy(dat.nodes,state.drag.id);if(!n)return;const p=point(e,svg);n.x=clamp(p.x+state.drag.dx,kind==='sequence'?70:kind==='class'?112:42,kind==='class'?788:kind==='sequence'?830:857);if(kind!=='sequence'){n.y=clamp(p.y+state.drag.dy,kind==='class'?100:75,kind==='class'?485:530)}renderOnly(kind)});
+ const end=()=>{if(ephemeral[kind].drag){ephemeral[kind].drag=null;persist();if(kind==='class')renderClsProps();else if(kind==='usecase')renderUCProps();}};svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
+ svg.addEventListener('dblclick',e=>{if(kind!=='sequence')return;const el=e.target.closest('[data-msg-id]');if(el){ephemeral.sequence.selected=el.dataset.msgId;editSeqSelected()}});
+}
+function renderOnly(k){if(k==='usecase')renderUC();if(k==='class')renderClass();if(k==='sequence')renderSeq();}
+wireSVG('svg-usecase','usecase');wireSVG('svg-class','class');wireSVG('svg-sequence','sequence');
+$('uc-actor').onclick=()=>{addUC('actor',$('uc-new').value);$('uc-new').value=''};$('uc-case').onclick=()=>{addUC('usecase',$('uc-new').value);$('uc-new').value=''};
+$('cls-add').onclick=()=>{addCls($('cls-new').value);$('cls-new').value=''};$('seq-add').onclick=()=>{addSeq($('seq-new').value);$('seq-new').value=''};
+function toggleLink(kind,btn){const state=ephemeral[kind];state.link=!state.link;state.source=null;$(btn).textContent='連線：'+(state.link?'開啟（依序點兩圖形）':'關閉');$(btn).classList.toggle('primary',state.link)}
+$('uc-link').onclick=()=>toggleLink('usecase','uc-link');$('cls-link').onclick=()=>toggleLink('class','cls-link');
+$('uc-reset').onclick=()=>{if(confirm('確定清空使用案例圖？')){S.usecase={nodes:[],edges:[]};ephemeral.usecase.selected=null;draw();persist()}};$('cls-reset').onclick=()=>{if(confirm('確定清空類別圖？')){S.classDiagram={nodes:[],edges:[]};ephemeral.class.selected=null;draw();persist()}};$('seq-reset').onclick=()=>{if(confirm('確定清空序列圖？')){S.sequence={nodes:[],messages:[]};ephemeral.sequence.selected=null;draw();persist()}};
+$('uc-starter').onclick=()=>{if(S.usecase.nodes.length&&!confirm('載入底稿會覆蓋這張圖；確定？'))return;S.usecase={nodes:[{id:'ua1',type:'actor',label:'訪客',x:88,y:190},{id:'ua2',type:'actor',label:'館方工作人員',x:88,y:420},{id:'uu1',type:'usecase',label:'查詢導覽場次',x:415,y:182}],edges:[]};ephemeral.usecase.selected=null;draw();persist()};
+$('cls-starter').onclick=()=>{if(S.classDiagram.nodes.length&&!confirm('載入底稿會覆蓋這張圖；確定？'))return;S.classDiagram={nodes:[{id:'ca1',label:'訪客',attributes:['- 訪客ID','- 姓名'],methods:[],x:205,y:224},{id:'ca2',label:'預約紀錄',attributes:['- 預約ID'],methods:[],x:535,y:224}],edges:[]};ephemeral.class.selected=null;draw();persist()};
+$('seq-starter').onclick=()=>{if(S.sequence.nodes.length&&!confirm('載入底稿會覆蓋這張圖；確定？'))return;S.sequence={nodes:[{id:'sa1',label:'訪客',x:92,y:74},{id:'sa2',label:'預約介面',x:288,y:74},{id:'sa3',label:'預約服務',x:497,y:74},{id:'sa4',label:'場次資料',x:729,y:74}],messages:[]};draw();persist()};
+['uc','cls','seq'].forEach(k=>{$(k+'-hint').onclick=()=>$(k+'-hintbox').classList.toggle('hide')});
+$('seq-insert').onclick=()=>{let from=$('seq-from').value,to=$('seq-to').value,label=clean($('seq-msg').value);if(!from||!to)return alert('請先建立兩個參與者');if(!label)return alert('請輸入訊息內容');if(S.sequence.messages.length>=9)return alert('畫布最多顯示 9 條訊息；請刪除或合併部分訊息');S.sequence.messages.push({id:uid(),from,to,label:label.slice(0,80),type:$('seq-type').value});$('seq-msg').value='';draw();persist()};
+$('seq-up').onclick=()=>moveSeq(-1);$('seq-down').onclick=()=>moveSeq(1);function moveSeq(offset){const i=S.sequence.messages.findIndex(m=>m.id===ephemeral.sequence.selected),j=i+offset;if(i<0||j<0||j>=S.sequence.messages.length)return;const m=S.sequence.messages.splice(i,1)[0];S.sequence.messages.splice(j,0,m);draw();persist()}
+$('seq-delete').onclick=()=>{let id=ephemeral.sequence.selected;if(!id)return;S.sequence.messages=S.sequence.messages.filter(m=>m.id!==id);S.sequence.nodes=S.sequence.nodes.filter(n=>n.id!==id);ephemeral.sequence.selected=null;draw();persist()};
+
+/* 新增兩個模型：Domain Model 概念圖與 Robustness 健全性分析圖。 */
+const dUI={selected:null,drag:null},rUI={selected:null,drag:null};
+function newModelNode(kind,label,type='concept'){
+ label=clean(label);if(!label)return alert('請先填寫名稱');const d=kind==='domain'?S.domain:S.robust;
+ const i=d.nodes.length; if(i>=9)return alert('每張圖最多建立 9 個物件，避免過度擁擠');
+ const x=kind==='domain'?([165,450,735][i%3]):([110,323,542,757][i%4]);
+ const y=kind==='domain'?180+Math.floor(i/3)*160:190+Math.floor(i/4)*170;
+ d.nodes.push({id:uid(),label:label.slice(0,40),type,attributes:kind==='domain'?[]:undefined,x,y});
+ (kind==='domain'?dUI:rUI).selected=null;draw();persist();
+}
+function modelPick(kind,id){const ui=kind==='domain'?dUI:rUI;ui.selected=id;kind==='domain'?renderDomain():renderRobust();}
+function renderDomain(){
+ const d=S.domain,sel=dUI.selected,el=$('svg-domain');
+ const edgeHTML=d.edges.map(e=>{const a=nodeBy(d.nodes,e.a),b=nodeBy(d.nodes,e.b);if(!a||!b)return '';
+ const [x1,y1,x2,y2]=lineXY(a,b,190,126,190,126),cx=(x1+x2)/2,cy=(y1+y2)/2;
+ return `<g><path d="M${x1} ${y1} L${x2} ${y2}" stroke="#52788f" stroke-width="2"/><text x="${cx}" y="${cy-15}" text-anchor="middle" font-size="13" fill="#164f73">${esc(e.label)}</text><text x="${x1+(x2-x1)*.13}" y="${y1-12}" font-size="15" fill="#27536f">${esc(e.m1)}</text><text x="${x2-(x2-x1)*.13}" y="${y2-12}" font-size="15" fill="#27536f">${esc(e.m2)}</text><g data-model-edge="${e.id}"><path d="M${x1} ${y1} L${x2} ${y2}" stroke="transparent" stroke-width="18"/></g></g>`}).join('');
+ const nodes=d.nodes.map(n=>{const x=n.x-90,y=n.y-52,atts=(n.attributes||[]).slice(0,3);return `<g data-model-node="${n.id}" style="cursor:grab"><rect x="${x}" y="${y}" width="180" height="112" rx="7" stroke="${sel===n.id?'#df9b33':'#367397'}" fill="#f3fafe" stroke-width="2.2"/><rect x="${x+1}" y="${y+1}" width="178" height="40" rx="6" fill="#dbeff9"/><path d="M${x} ${y+41} H${x+180}" stroke="#80a7be"/><text x="${n.x}" y="${y+27}" font-size="17" fill="#19465e" text-anchor="middle" font-weight="700">${esc(n.label.slice(0,14))}</text>${atts.map((a,i)=>`<text x="${x+10}" y="${y+61+i*17}" fill="#34556b" font-size="13">${esc(a.slice(0,23))}</text>`).join('')}</g>`}).join('');
+ el.innerHTML=edgeHTML+nodes+(d.nodes.length?'':guide('先新增 3 個領域概念，再建立關聯。'));
+ const opt=d.nodes.map(n=>`<option value="${n.id}">${esc(n.label)}</option>`).join('');
+ ['dm-from','dm-to'].forEach(id=>{let old=$(id).value;$(id).innerHTML=opt;if(d.nodes.some(n=>n.id===old))$(id).value=old});
+ const chosen=nodeBy(d.nodes,sel),props=$('dm-props');
+ if(chosen){props.innerHTML=`<label>概念名稱</label><input id="dm-rename" value="${esc(chosen.label)}"><label>屬性（每行一項）</label><textarea id="dm-attrs" rows="4">${esc((chosen.attributes||[]).join('\n'))}</textarea><button class="danger small" id="dm-del">刪除概念</button>`;
+ $('dm-rename').onchange=e=>{chosen.label=clean(e.target.value).slice(0,40);persist();renderDomain()};
+ $('dm-attrs').onchange=e=>{chosen.attributes=e.target.value.split('\n').map(clean).filter(Boolean).slice(0,8);persist();renderDomain()};
+ $('dm-del').onclick=()=>{d.nodes=d.nodes.filter(n=>n.id!==sel);d.edges=d.edges.filter(e=>e.a!==sel&&e.b!==sel);dUI.selected=null;draw();persist()};
+ }else props.textContent='選擇圖中的概念以編輯；點擊關聯線可刪除。';
+}
+function renderRobust(){
+ const d=S.robust,sel=rUI.selected,el=$('svg-robust');
+ const edgeHTML=d.edges.map(e=>{const a=nodeBy(d.nodes,e.a),b=nodeBy(d.nodes,e.b);if(!a||!b)return '';
+ const [x1,y1,x2,y2]=lineXY(a,b,80,90,80,90);return `<g data-model-edge="${e.id}" style="cursor:pointer"><path d="M${x1} ${y1} L${x2} ${y2}" stroke="#4a728c" stroke-width="2.3"/><path d="M${x1} ${y1} L${x2} ${y2}" stroke="transparent" stroke-width="17"/></g>`}).join('');
+ const nodes=d.nodes.map(n=>{const s=sel===n.id?'#db9231':'#27668a',x=n.x,y=n.y,t=n.type;
+ const shape=t==='actor'?`<circle cx="${x}" cy="${y-23}" r="11" fill="white" stroke="${s}" stroke-width="2.5"/><path d="M${x} ${y-12} V${y+22} M${x-21} ${y} H${x+21} M${x} ${y+22} L${x-19} ${y+48} M${x} ${y+22} L${x+19} ${y+48}" fill="none" stroke="${s}" stroke-width="2.5"/>`:`<circle cx="${x}" cy="${y}" r="35" fill="#f0f8fd" stroke="${s}" stroke-width="2.5"/>${t==='boundary'?`<path d="M${x-45} ${y-40} V${y+40} M${x-45} ${y} H${x-35}" stroke="${s}" stroke-width="3"/>`:t==='control'?`<path d="M${x+6} ${y-35} L${x+19} ${y-48}" stroke="${s}" stroke-width="3"/>`:`<path d="M${x-34} ${y+43} H${x+34}" stroke="${s}" stroke-width="3"/>`}`;
+ return `<g data-model-node="${n.id}" style="cursor:grab">${shape}<text x="${x}" y="${y+76}" fill="#183e56" font-size="14" text-anchor="middle" font-weight="650">${esc(n.label.slice(0,16))}</text><text x="${x}" y="${y+95}" fill="#648095" font-size="12" text-anchor="middle">${esc(t)}</text></g>`}).join('');
+ el.innerHTML=edgeHTML+nodes+(d.nodes.length?'':guide('加入 Actor、Boundary、Control、Entity，再連線。'));
+ const opt=d.nodes.map(n=>`<option value="${n.id}">${esc(n.label)}（${esc(n.type)}）</option>`).join('');['rb-from','rb-to'].forEach(id=>{let old=$(id).value;$(id).innerHTML=opt;if(d.nodes.some(n=>n.id===old))$(id).value=old});
+ const chosen=nodeBy(d.nodes,sel),props=$('rb-props');
+ if(chosen){props.innerHTML=`<label>${esc(chosen.type)} 名稱</label><input id="rb-rename" value="${esc(chosen.label)}"><div class="rowbtn"><button class="danger small" id="rb-del">刪除物件</button></div>`;
+ $('rb-rename').onchange=e=>{chosen.label=clean(e.target.value).slice(0,40);persist();renderRobust()};
+ $('rb-del').onclick=()=>{d.nodes=d.nodes.filter(n=>n.id!==sel);d.edges=d.edges.filter(e=>e.a!==sel&&e.b!==sel);rUI.selected=null;draw();persist()};
+ }else props.textContent='點選圖中物件可改名；點擊連線可刪除。';
+}
+function bindModelSvg(kind){
+ const svg=$(kind==='domain'?'svg-domain':'svg-robust'),ui=kind==='domain'?dUI:rUI;
+ svg.addEventListener('pointerdown',e=>{const target=e.target.closest('[data-model-node]');if(target){let id=target.dataset.modelNode;modelPick(kind,id);const p=point(e,svg);const n=nodeBy((kind==='domain'?S.domain:S.robust).nodes,id);ui.drag={id,dx:n.x-p.x,dy:n.y-p.y};svg.setPointerCapture(e.pointerId);}
+ else if(e.target.closest('[data-model-edge]')){let id=e.target.closest('[data-model-edge]').dataset.modelEdge;const d=kind==='domain'?S.domain:S.robust;if(confirm('刪除這條連線？')){d.edges=d.edges.filter(x=>x.id!==id);kind==='domain'?renderDomain():renderRobust();persist()}}});
+ svg.addEventListener('pointermove',e=>{if(!ui.drag)return;const p=point(e,svg),n=nodeBy((kind==='domain'?S.domain:S.robust).nodes,ui.drag.id);if(!n)return;n.x=clamp(p.x+ui.drag.dx,105,800);n.y=clamp(p.y+ui.drag.dy,90,440);kind==='domain'?renderDomain():renderRobust()});
+ const end=()=>{if(ui.drag){ui.drag=null;persist()}};svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
+}
+bindModelSvg('domain');bindModelSvg('robust');
+$('dm-add').onclick=()=>{newModelNode('domain',$('dm-new').value);$('dm-new').value=''};
+$('dm-link').onclick=()=>{const a=$('dm-from').value,b=$('dm-to').value;if(!a||!b||a===b)return alert('請選擇兩個不同概念');S.domain.edges.push({id:uid(),a,b,label:clean($('dm-label').value).slice(0,30)||'關聯',m1:$('dm-m1').value,m2:$('dm-m2').value});draw();persist()};
+$('dm-starter').onclick=()=>{if(S.domain.nodes.length&&!confirm('覆蓋原本的領域模型？'))return;S.domain={nodes:[{id:'d1',type:'concept',label:'訪客',attributes:['訪客ID','姓名'],x:170,y:185},{id:'d2',type:'concept',label:'導覽場次',attributes:['場次ID','日期','名額'],x:450,y:185}],edges:[]};draw();persist()};
+$('dm-reset').onclick=()=>{if(confirm('確定清空 Domain Model？')){S.domain={nodes:[],edges:[]};dUI.selected=null;draw();persist()}};
+$('rb-add').onclick=()=>{newModelNode('robust',$('rb-new').value,$('rb-type').value);$('rb-new').value=''};
+const allowed=new Set(['actor-boundary','boundary-actor','boundary-control','control-boundary','control-entity','entity-control','control-control']);
+$('rb-link').onclick=()=>{const d=S.robust,a=$('rb-from').value,b=$('rb-to').value,na=nodeBy(d.nodes,a),nb=nodeBy(d.nodes,b);if(!na||!nb||a===b)return alert('請選擇兩個不同物件');if(!allowed.has(na.type+'-'+nb.type))return alert('連線不符合基本規則：Actor 透過 Boundary，Boundary 透過 Control，Control 連結 Entity。');if(d.edges.some(e=>(e.a===a&&e.b===b)||(e.a===b&&e.b===a)))return alert('這條連線已存在');d.edges.push({id:uid(),a,b});draw();persist()};
+$('rb-starter').onclick=()=>{if(S.robust.nodes.length&&!confirm('覆蓋原本的健全性分析圖？'))return;S.robust={nodes:[{id:'r1',type:'actor',label:'訪客',x:110,y:195},{id:'r2',type:'boundary',label:'預約介面',x:327,y:195},{id:'r3',type:'control',label:'預約控制器',x:544,y:195},{id:'r4',type:'entity',label:'場次資料',x:761,y:195}],edges:[]};draw();persist()};
+$('rb-reset').onclick=()=>{if(confirm('確定清空 Robustness Diagram？')){S.robust={nodes:[],edges:[]};rUI.selected=null;draw();persist()}};
+function modelChecks(kind){if(kind==='domain'){const d=S.domain;return [['有至少 3 個領域概念',d.nodes.length>=3],['每個概念至少 1 個屬性',d.nodes.length>0&&d.nodes.every(n=>(n.attributes||[]).length>=1)],['至少 2 條關係',d.edges.length>=2],['有標示關係基數',d.edges.some(e=>e.m1&&e.m2)]]}const d=S.robust;return [['有 Actor、Boundary、Control、Entity 四種角色', ['actor','boundary','control','entity'].every(t=>d.nodes.some(n=>n.type===t))],['有至少 3 條連線',d.edges.length>=3],['沒有跨越基本分工的非法連線',d.edges.every(e=>{const a=nodeBy(d.nodes,e.a),b=nodeBy(d.nodes,e.b);return a&&b&&allowed.has(a.type+'-'+b.type)})]]}
+['dm','rb'].forEach(k=>{$(k+'-check').onclick=()=>{let box=$(k+'-results'),checks=modelChecks(k==='dm'?'domain':'robust');box.classList.remove('hide');box.innerHTML=checks.map(([label,ok])=>`<div class="check ${ok?'good':'warn'}"><span>${ok?'✓':'○'}</span><span>${label}</span></div>`).join('')}});
+
+function tests(){const u=S.usecase,c=S.classDiagram,q=S.sequence;const actors=u.nodes.filter(n=>n.type==='actor'),cases=u.nodes.filter(n=>n.type==='usecase'),association=u.edges.filter(e=>e.type==='association');return {domain:modelChecks('domain'),robust:modelChecks('robust'),usecase:[['有至少 2 個外部 Actor',actors.length>=2],['有至少 4 個 Use Case',cases.length>=4],['有至少 4 條清楚的關聯',association.length>=4],['所有功能皆有外部角色使用',cases.every(n=>association.some(e=>e.a===n.id||e.b===n.id))],['Actor 在系統邊界外、Use Case 在邊界內',actors.every(n=>n.x<205||n.x>877)&&cases.every(n=>n.x>265&&n.x<810)]],class:[['至少 3 個類別',c.nodes.length>=3],['每個類別至少有 2 個屬性',c.nodes.length>0&&c.nodes.every(n=>(n.attributes||[]).length>=2)],['每個類別至少有 1 個方法',c.nodes.length>0&&c.nodes.every(n=>(n.methods||[]).length>=1)],['至少 2 條類別關聯',c.edges.length>=2],['有標示 1 與多的基數',c.edges.some(e=>(e.mult1==='1'&&e.mult2?.includes('*'))||(e.mult2==='1'&&e.mult1?.includes('*')))]],sequence:[['至少 3 個參與者／物件',q.nodes.length>=3],['至少 4 條訊息',q.messages.length>=4],['有明確的回傳訊息',q.messages.some(m=>m.type==='return')],['訊息均有 From、To、文字',q.messages.every(m=>m.from&&m.to&&clean(m.label)&&nodeBy(q.nodes,m.from)&&nodeBy(q.nodes,m.to))]]}}
+function showChecks(k){let test=tests()[k],id=k==='usecase'?'uc-results':k==='class'?'cls-results':'seq-results';$(id).classList.remove('hide');$(id).innerHTML=test.map(([label,pass])=>`<div class="check ${pass?'good':'warn'}"><span>${pass?'✓':'○'}</span><span>${label}</span></div>`).join('');}
+$('uc-check').onclick=()=>showChecks('usecase');$('cls-check').onclick=()=>showChecks('class');$('seq-check').onclick=()=>showChecks('sequence');
+function updateFinal(){const t=tests(),num=k=>t[k].filter(x=>x[1]).length,count=t.usecase.length+t.domain.length+t.robust.length+t.class.length+t.sequence.length,passed=num('usecase')+num('domain')+num('robust')+num('class')+num('sequence')+(clean(S.reflection1).length>15?1:0)+(clean(S.reflection2).length>15?1:0);$('final-metrics').innerHTML=[['Use Case',num('usecase')+'/'+t.usecase.length],['Domain',num('domain')+'/'+t.domain.length],['Robustness',num('robust')+'/'+t.robust.length],['Class',num('class')+'/'+t.class.length],['Sequence',num('sequence')+'/'+t.sequence.length],['反思',Number(clean(S.reflection1).length>15)+Number(clean(S.reflection2).length>15)+'/2']].map(([k,v])=>`<div class="metric"><strong>${v}</strong><span>${k} 檢查項目</span></div>`).join('');$('progressbar').style.width=(passed/(count+2)*100)+'%';$('finish-status').textContent='通過 '+passed+'／'+(count+2)+' 項形式檢查。這不是學生成績，語意正確性仍需教師核對。';}
+$('check-all').onclick=()=>{showChecks('usecase');$('dm-check').click();$('rb-check').click();showChecks('class');showChecks('sequence');updateFinal();alert('已更新五個模型的形式檢查。請到各分頁查看細節。')};
+function download(filename,content,mime='text/plain;charset=utf-8'){const blob=new Blob([content],{type:mime}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function fileSafe(v){return (clean(v)||'student').replace(/[^\w-]/g,'_').slice(0,35)}
+function exportJSON(){download('UML_Ch8_'+fileSafe(S.studentId)+'.json',JSON.stringify({...S,version:VERSION,exportedAt:new Date().toISOString()},null,2),'application/json;charset=utf-8')}
+$('download-json').onclick=exportJSON;
+function reportHTML(){const getSvg=id=>{const clone=$(id).cloneNode(true);clone.setAttribute('width','100%');clone.setAttribute('height','590');clone.removeAttribute('id');return new XMLSerializer().serializeToString(clone)};let css=`body{font-family:system-ui,'Microsoft JhengHei',sans-serif;max-width:1000px;margin:35px auto;color:#223949;padding:0 20px}h1{color:#123e5c}h2{border-bottom:2px solid #d0e5ef;padding:12px 0}section{page-break-inside:avoid;margin:25px 0 40px}svg{border:1px solid #d0dce4;border-radius:9px;max-width:100%;height:auto}p{line-height:1.8;white-space:pre-wrap}small{color:#60798c}@media print{section{break-before:page}h1{break-before:auto}}`;return `<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><title>UML 第8章作業－${esc(S.studentId)}</title><style>${css}</style><h1>第 8 章 UML 五模型實作｜繳交報告</h1><p><b>姓名：</b>${esc(S.name)}　<b>學號：</b>${esc(S.studentId)}</p><small>海洋生態館導覽預約系統／本報告為學生作業，非教師標準答案。</small><section><h2>一、Use Case Diagram（20 分）</h2>${getSvg('svg-usecase')}</section><section><h2>二、Domain Model（15 分）</h2>${getSvg('svg-domain')}</section><section><h2>三、Robustness Diagram（20 分）</h2>${getSvg('svg-robust')}</section><section><h2>四、Class Diagram（20 分）</h2>${getSvg('svg-class')}</section><section><h2>五、Sequence Diagram（20 分）</h2>${getSvg('svg-sequence')}</section><section><h2>六、小申論（5 分）</h2><b>五種模型的用途與銜接</b><p>${esc(S.reflection1)}</p><b>額滿的例外處理</b><p>${esc(S.reflection2)}</p></section></html>`;}
+
+/* 離線 PDF 匯出：將 UML SVG 與申論答案繪於 Canvas，再以 JPEG 頁面組裝成 PDF。 */
+function pdfA4Canvas(){
+ const c=document.createElement('canvas');c.width=1685;c.height=1191;
+ const x=c.getContext('2d',{alpha:false});x.scale(1.5,1.5);
+ x.fillStyle='#ffffff';x.fillRect(0,0,1123,794);return {canvas:c,ctx:x};
+}
+function pdfPageHeader(ctx,title){
+ ctx.fillStyle='#153e5d';ctx.fillRect(0,0,1123,14);
+ ctx.fillStyle='#173b57';ctx.font='bold 28px "Microsoft JhengHei","Noto Sans CJK TC",sans-serif';
+ ctx.fillText(title,45,57);
+ ctx.font='18px "Microsoft JhengHei","Noto Sans CJK TC",sans-serif';
+ ctx.fillStyle='#425d70';
+ const who='姓名：'+(clean(S.name)||'（未填寫）')+'　　學號：'+(clean(S.studentId)||'（未填寫）');
+ ctx.fillText(who,46,91);
+ ctx.strokeStyle='#cadce5';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(46,108);ctx.lineTo(1077,108);ctx.stroke();
+ ctx.fillStyle='#73899a';ctx.font='13px "Microsoft JhengHei","Noto Sans CJK TC",sans-serif';
+ ctx.fillText('第 8 章｜海洋生態館導覽預約系統　•　學生作業',46,778);
+}
+async function pdfDiagramPage(svgId,title){
+ const {canvas,ctx}=pdfA4Canvas();pdfPageHeader(ctx,title);
+ const svg=$(svgId).cloneNode(true);
+ svg.setAttribute('xmlns','http://www.w3.org/2000/svg');svg.setAttribute('width','900');svg.setAttribute('height','590');
+ svg.setAttribute('font-family','"Microsoft JhengHei","Noto Sans CJK TC",sans-serif');
+ svg.removeAttribute('style');svg.removeAttribute('id');
+ const xml=new XMLSerializer().serializeToString(svg);
+ const url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml);
+ const img=await new Promise((resolve,reject)=>{
+  let done=false;let im=new Image();
+  const timer=setTimeout(()=>{if(!done){done=true;reject(new Error('圖形轉換逾時，請改用 HTML 報告列印為 PDF'))}},12000);
+  im.onload=()=>{if(!done){done=true;clearTimeout(timer);resolve(im)}};
+  im.onerror=()=>{if(!done){done=true;clearTimeout(timer);reject(new Error('UML SVG 圖形無法轉換為圖片'))}};
+  im.src=url;
+ });
+ const x=75,y=117,w=973,h=638;
+ ctx.strokeStyle='#cbdde8';ctx.lineWidth=1.2;ctx.strokeRect(x-2,y-2,w+4,h+4);
+ ctx.drawImage(img,x,y,w,h);
+ return canvas;
+}
+function pdfWrapLines(ctx,text,width){
+ const lines=[];
+ for(const para of String(text||'').replace(/\r\n/g,'\n').split('\n')){
+  if(!para){lines.push('');continue;}
+  let line='';
+  for(const char of Array.from(para)){
+   if(line && ctx.measureText(line+char).width>width){lines.push(line);line=char;}
+   else line+=char;
+  }
+  lines.push(line);
+ }
+ return lines;
+}
+function pdfEssayPages(title,question,answer){
+ const all=[];
+ const measure=pdfA4Canvas().ctx;
+ measure.font='22px "Microsoft JhengHei","Noto Sans CJK TC",sans-serif';
+ const lines=pdfWrapLines(measure,clean(answer)||'（尚未作答）',1016);
+ const maxLines=14;
+ for(let i=0;i<lines.length;i+=maxLines){
+  const {canvas,ctx}=pdfA4Canvas();
+  pdfPageHeader(ctx,title+(i>0?'（續）':''));
+  ctx.font='bold 21px "Microsoft JhengHei","Noto Sans CJK TC",sans-serif';ctx.fillStyle='#1b5477';
+  ctx.fillText(question,48,158);
+  ctx.strokeStyle='#dce9f0';ctx.beginPath();ctx.moveTo(48,182);ctx.lineTo(1070,182);ctx.stroke();
+  ctx.font='22px "Microsoft JhengHei","Noto Sans CJK TC",sans-serif';ctx.fillStyle='#263e50';
+  lines.slice(i,i+maxLines).forEach((line,j)=>ctx.fillText(line,50,226+j*36));
+  all.push(canvas);
+ }
+ return all;
+}
+function pdfBytesFromCanvas(canvas){
+ const b64=canvas.toDataURL('image/jpeg',0.90).split(',')[1];
+ const bin=atob(b64),bytes=new Uint8Array(bin.length);
+ for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+ return bytes;
+}
+function assemblePDF(canvases){
+ // A4 橫式，每頁都內嵌完整 JPEG；純瀏覽器原生 API、無網路依賴。
+ const jpegPages=canvases.map(pdfBytesFromCanvas), encoder=new TextEncoder();
+ const chunks=[],offsets=[0];let pos=0;
+ function push(part){const b=typeof part==='string'?encoder.encode(part):part;chunks.push(b);pos+=b.length;}
+ function openObj(id){offsets[id]=pos;push(id+' 0 obj\n');}
+ function closeObj(){push('\nendobj\n');}
+ push('%PDF-1.4\n%Generated offline\n');
+ openObj(1);push('<< /Type /Catalog /Pages 2 0 R >>');closeObj();
+ const kids=jpegPages.map((_,i)=>(3+i*3)+' 0 R').join(' ');
+ openObj(2);push('<< /Type /Pages /Kids ['+kids+'] /Count '+jpegPages.length+' >>');closeObj();
+ jpegPages.forEach((bytes,i)=>{
+  const page=3+i*3,content=page+1,img=page+2;
+  openObj(page);
+  push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 841.89 595.28] /Resources << /XObject << /Im0 '+img+' 0 R >> >> /Contents '+content+' 0 R >>');closeObj();
+  const commands='q\n841.89 0 0 595.28 0 0 cm\n/Im0 Do\nQ\n';
+  openObj(content);push('<< /Length '+encoder.encode(commands).length+' >>\nstream\n'+commands+'endstream');closeObj();
+  openObj(img);push('<< /Type /XObject /Subtype /Image /Width 1685 /Height 1191 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+bytes.length+' >>\nstream\n');push(bytes);push('\nendstream');closeObj();
+ });
+ const xref=pos,numObjects=2+jpegPages.length*3;
+ push('xref\n0 '+(numObjects+1)+'\n0000000000 65535 f \n');
+ for(let id=1;id<=numObjects;id++)push(String(offsets[id]).padStart(10,'0')+' 00000 n \n');
+ push('trailer\n<< /Size '+(numObjects+1)+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF');
+ return new Blob(chunks,{type:'application/pdf'});
+}
+let lastPdfUrl=null;
+function pdfFeedback(message,isError=false){const box=$('pdf-feedback');box.textContent=message;box.classList.toggle('fail',isError)}
+async function exportPDF(){
+ const missing=[];
+ if(!clean(S.name))missing.push('姓名');
+ if(!clean(S.studentId))missing.push('學號');
+ const btn=$('download-pdf'),old=btn.textContent;
+ btn.disabled=true;btn.textContent='正在製作 PDF…';
+ $('pdf-link-area').classList.add('hide');
+ pdfFeedback('正在準備匯出……'+(missing.length?'（提醒：尚未填寫'+missing.join('、')+'，PDF 仍會產生）':''));
+ const saved={uc:ephemeral.usecase.selected,cls:ephemeral.class.selected,seq:ephemeral.sequence.selected};
+ try{
+  ephemeral.usecase.selected=null;ephemeral.class.selected=null;ephemeral.sequence.selected=null;draw();
+  const sections=[
+   ['svg-usecase','一、Use Case Diagram（20 分）'],
+   ['svg-domain','二、Domain Model（15 分）'],
+   ['svg-robust','三、Robustness Diagram（20 分）'],
+   ['svg-class','四、Class Diagram（20 分）'],
+   ['svg-sequence','五、Sequence Diagram（20 分）']
+  ];
+  const pages=[];
+  for(let i=0;i<sections.length;i++){
+   pdfFeedback('正在轉換 UML 圖形 '+(i+1)+'／'+sections.length+'：'+sections[i][1]);
+   // 讓畫面先更新，再處理圖形，避免使用者看到「完全沒反應」。
+   await new Promise(resolve=>setTimeout(resolve,35));
+   pages.push(await pdfDiagramPage(...sections[i]));
+  }
+  pdfFeedback('五張圖已完成，正在整理申論題與 PDF 頁面……');
+  pages.push(...pdfEssayPages('六、小申論（第 1 題）','五種模型各自解決什麼問題？',S.reflection1));
+  pages.push(...pdfEssayPages('七、小申論（第 2 題）','場次額滿時，系統應如何處理？',S.reflection2));
+  const pdf=assemblePDF(pages);
+  if(lastPdfUrl)URL.revokeObjectURL(lastPdfUrl);
+  lastPdfUrl=URL.createObjectURL(pdf);
+  const filename='UML_Ch8_'+fileSafe(S.studentId)+'.pdf';
+  const manual=$('pdf-manual-save');
+  manual.href=lastPdfUrl;manual.download=filename;
+  $('pdf-link-area').classList.remove('hide');
+  pdfFeedback('PDF 已產生，共 '+pages.length+' 頁（'+Math.round(pdf.size/1024)+' KB）。若未自動下載，請點下方「再次點擊下載 PDF」。');
+  // 仍嘗試一次自動下載，且保留備用連結，避免預覽環境封鎖無提示。
+  const a=document.createElement('a');a.href=lastPdfUrl;a.download=filename;
+  document.body.appendChild(a);a.click();a.remove();
+ }catch(err){
+  console.error('PDF export failed',err);
+  pdfFeedback('PDF 匯出失敗：'+(err&&err.message?err.message:'未知錯誤')+'。請改按「下載繳交報告 HTML」，在瀏覽器開啟後按 Ctrl+P → 另存為 PDF。',true);
+ }finally{
+  ephemeral.usecase.selected=saved.uc;ephemeral.class.selected=saved.cls;ephemeral.sequence.selected=saved.seq;
+  try{draw()}catch(err){console.error('Redraw after PDF error:',err)}
+  btn.disabled=false;btn.textContent=old;
+ }
+}
+$('download-pdf').onclick=exportPDF;
+
+function exportReport(){if(!clean(S.name)||!clean(S.studentId)){if(!confirm('姓名或學號尚未填寫。仍要匯出嗎？'))return;}download('UML_Ch8_Report_'+fileSafe(S.studentId)+'.html',reportHTML(),'text/html;charset=utf-8')}
+$('download-report').onclick=exportReport;$('print-report').onclick=()=>{const blob=new Blob([reportHTML()],{type:'text/html;charset=utf-8'}),url=URL.createObjectURL(blob),w=window.open(url,'_blank');if(!w){alert('瀏覽器阻擋新視窗。請改用「下載繳交報告 HTML」後，在瀏覽器開啟並列印。');URL.revokeObjectURL(url);return;}w.addEventListener('load',()=>setTimeout(()=>{try{w.focus();w.print()}catch(err){console.warn(err)}},250),{once:true});setTimeout(()=>URL.revokeObjectURL(url),30000)};
+$('import-json').onclick=()=>$('import-file').click();$('import-file').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{let data=JSON.parse(await file.text());if(!data.usecase||!data.classDiagram||!data.sequence)throw Error('JSON 缺少 UML 作業資料');if(!confirm('載入備份會覆蓋目前作業，確定？'))return;hydrate(data);ephemeral.usecase.selected=null;ephemeral.class.selected=null;ephemeral.sequence.selected=null;draw();persist();alert('已載入作業備份。');}catch(err){alert('無法讀取備份：'+err.message)}e.target.value=''};
+draw();
+})();
+</script>
+</body></html>
